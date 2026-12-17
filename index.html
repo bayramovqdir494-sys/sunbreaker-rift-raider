@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sunbreaker: Rift Raider</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23ffb547%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Floating Damage / Callout Layer -->
+    <div id="float-layer"></div>
+
+    <!-- Vignette & Damage / Overdrive Screen Flash -->
+    <div id="screen-fx"></div>
+
+    <!-- Loader -->
+    <div id="loader-screen" class="overlay active">
+      <div class="loader-box">
+        <div class="brand-tag">SOLAR VANGUARD DIVISION</div>
+        <h1 class="loader-title">SUNBREAKER</h1>
+        <div class="loader-sub">RIFT RAIDER</div>
+        <div class="loader-bar-wrap"><div id="loader-bar" class="loader-bar"></div></div>
+        <div id="loader-text" class="loader-text">Initializing Rift Arena...</div>
+      </div>
+    </div>
+
+    <!-- Title / Home Screen (live 3D arena behind!) -->
+    <div id="home-screen" class="overlay">
+      <div class="home-top">
+        <div class="currency-pill">
+          <span class="shard-icon">◆</span>
+          <span id="home-shards">0</span>
+          <span class="pill-label">SHARDS</span>
+        </div>
+        <div class="home-top-right">
+          <button id="btn-daily" class="icon-pill">
+            <span>★ DAILY</span>
+            <span id="daily-badge" class="notif-dot hidden"></span>
+          </button>
+          <button id="btn-missions" class="icon-pill">
+            <span>◎ MISSIONS</span>
+            <span id="mission-badge" class="notif-dot hidden"></span>
+          </button>
+          <button id="btn-sound-home" class="icon-pill sound-btn" title="Toggle Sound">🔊</button>
+        </div>
+      </div>
+
+      <div class="home-center">
+        <div class="title-lockup">
+          <div class="title-kicker">3D TACTICAL ACTION SHOOTER</div>
+          <h1 class="main-title">SUNBREAKER</h1>
+          <div class="main-subtitle">RIFT RAIDER</div>
+        </div>
+        <div class="home-stats-row">
+          <div class="stat-chip"><span class="chip-k">BEST WAVE</span><span id="home-best-wave" class="chip-v">1</span></div>
+          <div class="stat-chip"><span class="chip-k">WEAPON</span><span id="home-weapon-name" class="chip-v">PULSE CARBINE</span></div>
+          <div class="stat-chip"><span class="chip-k">STREAK</span><span id="home-streak" class="chip-v">DAY 1</span></div>
+        </div>
+        <div class="home-actions">
+          <button id="btn-play" class="btn-primary btn-play-hero">
+            <span class="play-tri">▶</span> DEPLOY TO RIFT
+          </button>
+          <button id="btn-boss-rush" class="btn-rush">
+            ☠ BOSS RUSH <span id="rush-badge" class="rush-tag">+250</span>
+          </button>
+          <button id="btn-armory" class="btn-secondary">
+            ⚙ ARMORY &amp; UPGRADES
+            <span id="armory-badge" class="notif-dot hidden"></span>
+          </button>
+        </div>
+        <div class="controls-hint">
+          <span><b>WASD</b> Move</span>
+          <span><b>MOUSE / AUTO</b> Aim &amp; Fire</span>
+          <span><b>SPACE</b> Jet-Dash</span>
+          <span><b>Q / RMB</b> Solar Nova</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hp-panel">
+            <div class="hp-row">
+              <span class="hp-label">ARMOR</span>
+              <span id="hud-hp-text" class="hp-val">100 / 100</span>
+            </div>
+            <div class="bar-track hp-track">
+              <div id="hud-hp-lag" class="bar-lag"></div>
+              <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+            </div>
+            <div class="nova-row">
+              <span class="nova-label">SOLAR NOVA [Q]</span>
+              <span id="hud-nova-text" class="nova-val">0%</span>
+            </div>
+            <div class="bar-track nova-track">
+              <div id="hud-nova-fill" class="bar-fill nova-fill"></div>
+            </div>
+          </div>
+          <div class="hud-shards">◆ <span id="hud-shards-val">0</span></div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-sector" class="sector-pill">SECTOR 1 · SUNSTONE OUTPOST</div>
+          <div class="wave-row">
+            <span id="hud-wave" class="wave-title">WAVE 1 / 5</span>
+            <span id="hud-enemies" class="enemy-count">5 HOSTILES</span>
+          </div>
+          <!-- Boss HP Bar -->
+          <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+            <div class="boss-name-row">
+              <span id="boss-name">RIFT COLOSSUS</span>
+              <span id="boss-phase">PHASE I</span>
+            </div>
+            <div class="bar-track boss-track">
+              <div id="boss-hp-fill" class="bar-fill boss-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div id="combo-box" class="combo-box hidden">
+            <div id="combo-num" class="combo-num">x1</div>
+            <div class="combo-lbl">COMBO</div>
+            <div class="combo-bar-track"><div id="combo-bar" class="combo-bar"></div></div>
+          </div>
+          <div class="hud-btns">
+            <button id="btn-autofire" class="hud-mini-btn active" title="Toggle Auto-Fire">AUTO: ON</button>
+            <button id="btn-sound-hud" class="hud-mini-btn sound-btn">🔊</button>
+            <button id="btn-pause" class="hud-mini-btn">❚❚</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wave / Sector Banner -->
+      <div id="dmg-vignette" class="dmg-vignette"></div>
+    <div id="combo-callout" class="combo-callout hidden"></div>
+    <div id="rush-timer" class="rush-timer hidden">⏱ 00:00.0</div>
+    <div id="drone-alert" class="drone-alert hidden">⚡ GOLDEN LOOT DRONE INBOUND!</div>
+    <div id="synergy-banner" class="synergy-banner hidden">
+      <div class="synergy-kicker">✦ RIFT SYNERGY UNLOCKED</div>
+      <div id="synergy-title" class="synergy-title">STORM OVERDRIVE</div>
+      <div id="synergy-desc" class="synergy-desc">+20% Fire Rate &amp; Triple Chain Arcs</div>
+    </div>
+    <div id="boss-intro-banner" class="boss-intro-banner hidden">
+      <div id="boss-intro-sub" class="boss-intro-sub">SECTOR I GUARDIAN</div>
+      <div id="boss-intro-title" class="boss-intro-title">THE RIFT COLOSSUS</div>
+    </div>
+    <div id="wave-banner" class="wave-banner hidden">
+        <div id="banner-kicker" class="banner-kicker">INCOMING</div>
+        <div id="banner-title" class="banner-title">WAVE 1</div>
+        <div id="banner-sub" class="banner-sub">ELIMINATE ALL RIFT UNITS</div>
+      </div>
+
+      <div id="tut-toast" class="tut-toast hidden"></div>
+
+      <!-- Bottom-left active weapon + dash indicator (Desktop) -->
+      <div class="hud-bottom-left">
+        <div class="weapon-card">
+          <div id="hud-weapon-name" class="wc-name">PULSE CARBINE</div>
+          <div id="hud-perks-row" class="wc-perks"></div>
+        </div>
+        <div class="dash-pill">
+          <span class="dash-key">SPACE</span>
+          <div class="dash-track"><div id="hud-dash-fill" class="dash-fill"></div></div>
+          <span class="dash-lbl">JET-DASH</span>
+        </div>
+      </div>
+
+      <!-- Mobile Touch Controls (Left thumbstick + Bottom-Right thumb cluster!) -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div id="joy-zone" class="joy-zone">
+          <div id="joy-base" class="joy-base">
+            <div id="joy-knob" class="joy-knob"></div>
+          </div>
+        </div>
+        <div class="thumb-cluster">
+          <button id="tbtn-nova" class="tbtn tbtn-nova">
+            <span class="tbtn-icon">✦</span>
+            <span class="tbtn-lbl">NOVA</span>
+          </button>
+          <button id="tbtn-dash" class="tbtn tbtn-dash">
+            <span class="tbtn-icon">⚡</span>
+            <span class="tbtn-lbl">DASH</span>
+          </button>
+          <button id="tbtn-fire" class="tbtn tbtn-fire">
+            <span class="tbtn-icon">◎</span>
+            <span class="tbtn-lbl">FIRE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Between-Wave Perk Draft Modal -->
+    <div id="perk-modal" class="overlay modal-bg">
+      <div class="modal-card perk-modal-card">
+        <div class="modal-kicker">WAVE CLEARED · TACTICAL UPGRADE</div>
+        <h2 class="modal-title">CHOOSE A RIFT PERK</h2>
+        <div id="perk-grid" class="perk-grid"></div>
+      </div>
+    </div>
+
+    <!-- Armory / Meta-Upgrades Modal -->
+    <div id="armory-modal" class="overlay modal-bg">
+      <div class="modal-card armory-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-kicker">PERMANENT PROGRESSION</div>
+            <h2 class="modal-title">VANGUARD ARMORY</h2>
+          </div>
+          <div class="header-right">
+            <div class="currency-pill">◆ <span id="armory-shards">0</span></div>
+            <button id="btn-close-armory" class="btn-close">✕</button>
+          </div>
+        </div>
+        <div class="tab-row">
+          <button class="tab-btn active" data-tab="upgrades">UPGRADES</button>
+          <button class="tab-btn" data-tab="weapons">WEAPONS</button>
+          <button class="tab-btn" data-tab="skins">ARMOR SKINS</button>
+          <button class="tab-btn" data-tab="badges">BADGES</button>
+        </div>
+        <div id="armory-content" class="armory-grid"></div>
+      </div>
+    </div>
+
+    <!-- Daily Login Streak Modal -->
+    <div id="daily-modal" class="overlay modal-bg">
+      <div class="modal-card daily-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-kicker">RETURN EVERY DAY</div>
+            <h2 class="modal-title">7-DAY VANGUARD STREAK</h2>
+          </div>
+          <button id="btn-close-daily" class="btn-close">✕</button>
+        </div>
+        <div id="daily-grid" class="daily-grid"></div>
+        <button id="btn-claim-daily" class="btn-primary full-w">CLAIM TODAY'S REWARD</button>
+      </div>
+    </div>
+
+    <!-- Daily Missions Modal -->
+    <div id="missions-modal" class="overlay modal-bg">
+      <div class="modal-card missions-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-kicker">RESETS EVERY 24 HOURS</div>
+            <h2 class="modal-title">DAILY MISSIONS</h2>
+          </div>
+          <button id="btn-close-missions" class="btn-close">✕</button>
+        </div>
+        <div id="missions-list" class="missions-list"></div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="overlay modal-bg">
+      <div class="modal-card compact-card">
+        <div class="modal-kicker">MISSION PAUSED</div>
+        <h2 class="modal-title">SUNBREAKER</h2>
+        <div class="stack-btns">
+          <button id="btn-resume" class="btn-primary">▶ RESUME</button>
+          <button id="btn-restart" class="btn-secondary">↻ RESTART RUN</button>
+          <button id="btn-quit" class="btn-ghost">⌂ RETURN TO BASE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Run Summary / Victory / Defeat Modal -->
+    <div id="summary-modal" class="overlay modal-bg">
+      <div class="modal-card summary-card">
+        <div id="sum-kicker" class="modal-kicker">MISSION COMPLETE</div>
+        <h2 id="sum-title" class="modal-title">SECTOR CLEARED!</h2>
+        <div class="sum-stats">
+          <div class="sum-stat"><span class="sk">WAVE REACHED</span><span id="sum-wave" class="sv">1</span></div>
+          <div class="sum-stat"><span class="sk">HOSTILES DOWN</span><span id="sum-kills" class="sv">0</span></div>
+          <div class="sum-stat"><span class="sk">MAX COMBO</span><span id="sum-combo" class="sv">x1</span></div>
+          <div class="sum-stat highlight"><span class="sk">SHARDS EARNED</span><span id="sum-shards" class="sv">+0</span></div>
+        </div>
+        <!-- Next Unlock Progress Bar (D1 Retention Hook!) -->
+        <div id="next-unlock-box" class="next-unlock-box">
+          <div class="nu-row">
+            <span id="nu-label" class="nu-label">NEXT UNLOCK: HELIOS SCATTERGUN</span>
+            <span id="nu-pct" class="nu-pct">40%</span>
+          </div>
+          <div class="bar-track nu-track"><div id="nu-fill" class="bar-fill nu-fill"></div></div>
+        </div>
+        <div class="sum-actions">
+          <button id="btn-double-shards" class="btn-gold">★ 2x SHARDS (REWARD)</button>
+          <button id="btn-sum-retry" class="btn-primary">▶ DEPLOY AGAIN</button>
+          <button id="btn-sum-armory" class="btn-secondary">⚙ ARMORY</button>
+          <button id="btn-sum-home" class="btn-ghost">⌂ BASE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
