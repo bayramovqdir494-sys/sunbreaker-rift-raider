@@ -45,6 +45,7 @@
             <span>◎ MISSIONS</span>
             <span id="mission-badge" class="notif-dot hidden"></span>
           </button>
+          <button id="btn-settings-home" class="icon-pill settings-btn" title="Settings">⚙</button>
           <button id="btn-sound-home" class="icon-pill sound-btn" title="Toggle Sound">🔊</button>
         </div>
       </div>
@@ -66,6 +67,9 @@
           </button>
           <button id="btn-boss-rush" class="btn-rush">
             ☠ BOSS RUSH <span id="rush-badge" class="rush-tag">+350</span>
+          </button>
+          <button id="btn-gauntlet" class="btn-gauntlet">
+            ∞ ENDLESS GAUNTLET <span id="gauntlet-badge" class="gauntlet-tag">NEW</span>
           </button>
           <button id="btn-armory" class="btn-secondary">
             ⚙ ARMORY &amp; UPGRADES
@@ -175,6 +179,11 @@
           <div class="dash-track"><div id="hud-dash-fill" class="dash-fill"></div></div>
           <span class="dash-lbl">JET-DASH</span>
         </div>
+        <div id="turret-pill" class="dash-pill turret-pill">
+          <span class="dash-key">E</span>
+          <div class="dash-track"><div id="hud-turret-fill" class="dash-fill turret-fill"></div></div>
+          <span class="dash-lbl">TURRET</span>
+        </div>
       </div>
 
       <!-- Mobile Touch Controls (Left thumbstick + Bottom-Right thumb cluster!) -->
@@ -185,6 +194,10 @@
           </div>
         </div>
         <div class="thumb-cluster">
+          <button id="tbtn-turret" class="tbtn tbtn-turret">
+            <span class="tbtn-icon">⌖</span>
+            <span class="tbtn-lbl">TURRET</span>
+          </button>
           <button id="tbtn-nova" class="tbtn tbtn-nova">
             <span class="tbtn-icon">✦</span>
             <span class="tbtn-lbl">NOVA</span>
@@ -262,6 +275,37 @@
       </div>
     </div>
 
+    <!-- Settings Modal (v8: Music / SFX / Graphics Quality) -->
+    <div id="settings-modal" class="overlay modal-bg">
+      <div class="modal-card compact-card settings-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-kicker">SYSTEM PREFERENCES</div>
+            <h2 class="modal-title">SETTINGS</h2>
+          </div>
+          <button id="btn-close-settings" class="btn-close">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="set-row">
+            <span>SYNTH MUSIC</span>
+            <button id="set-music-btn" class="set-toggle active">ON</button>
+          </div>
+          <div class="set-row">
+            <span>COMBAT SFX</span>
+            <button id="set-sfx-btn" class="set-toggle active">ON</button>
+          </div>
+          <div class="set-row">
+            <span>GRAPHICS QUALITY</span>
+            <div class="qual-group">
+              <button class="qual-btn active" data-qual="auto">AUTO</button>
+              <button class="qual-btn" data-qual="high">HIGH</button>
+              <button class="qual-btn" data-qual="perf">PERF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Pause Modal -->
     <div id="pause-modal" class="overlay modal-bg">
       <div class="modal-card compact-card">
@@ -269,6 +313,7 @@
         <h2 class="modal-title">SUNBREAKER</h2>
         <div class="stack-btns">
           <button id="btn-resume" class="btn-primary">▶ RESUME</button>
+          <button id="btn-settings-pause" class="btn-secondary">⚙ SETTINGS</button>
           <button id="btn-restart" class="btn-secondary">↻ RESTART RUN</button>
           <button id="btn-quit" class="btn-ghost">⌂ RETURN TO BASE</button>
         </div>
